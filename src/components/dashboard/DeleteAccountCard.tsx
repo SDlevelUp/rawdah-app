@@ -68,7 +68,9 @@ export function DeleteAccountCard() {
         ) : (
           <div className="mt-4 space-y-3">
             <label className="grid gap-1.5 text-[14px]">
-              Pour confirmer, écris <b>{CONFIRMATION_WORD}</b> :
+              <span>
+                Pour confirmer, écris <b>{CONFIRMATION_WORD}</b> :
+              </span>
               <input
                 value={confirmation}
                 onChange={(event) => setConfirmation(event.target.value)}
