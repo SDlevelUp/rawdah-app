@@ -2850,6 +2850,7 @@
 }
 
 .n-mushaf {
+  min-width: 0;
   --n-mushaf-paper: #fdfbf7;
   --n-mushaf-ink: #1c1a17;
   /* Cadre aux couleurs de Rawdah : vert sauge et vert sauge foncé. */
@@ -2885,7 +2886,7 @@
    tout sur une ligne. */
 .n-mushaf-nav {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas:
     "next prev"
     "goto goto";
@@ -2897,11 +2898,18 @@
 
 .n-mushaf-next { grid-area: next; justify-self: start; }
 .n-mushaf-prev { grid-area: prev; justify-self: end; }
-.n-mushaf-goto { grid-area: goto; }
+.n-mushaf-goto { grid-area: goto; min-width: 0; }
+
+/* Le menu des sourates (noms longs) ne dépasse jamais la largeur de l’écran. */
+.n-mushaf-goto select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 12rem;
+}
 
 @media (min-width: 768px) {
   .n-mushaf-nav {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: "next goto prev";
   }
 }
@@ -2922,6 +2930,9 @@
 
 .n-mushaf-scaled {
   margin-inline: auto;
+  /* Safari compte parfois la largeur avant réduction (440 px) : on coupe ce
+     qui dépasse la taille zoomée, sinon la page déborde sur iPhone. */
+  overflow: hidden;
 }
 
 .n-mushaf-scaled .n-mushaf-spread {

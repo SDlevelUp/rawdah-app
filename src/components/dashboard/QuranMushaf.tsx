@@ -194,7 +194,30 @@ function colorOfficialWord(official: string, tajweed: Segment[]): Segment[] {
     }
     if (text) merged.push({ ...segment, text });
   }
-  return merged.map((segment) => ({ ...segment, text: toFontEncoding(segment.text) }));
+  return keepJoined(merged.map((segment) => ({ ...segment, text: toFontEncoding(segment.text) })));
+}
+
+// Safari coupe la liaison des lettres arabes entre deux passages de couleurs
+// différentes (« مَرَضًا » s'affichait « مَرَ ضًا »). Un caractère invisible de
+// liaison (ZWJ) de chaque côté de la coupure garde les formes liées, mais
+// seulement là où les deux lettres se lient vraiment : la lettre d'avant doit
+// pouvoir se lier à gauche, celle d'après à droite. Chrome l'ignore.
+const JOINS_LEFT = /[ئبت-خس-غـ-هىيٮٯڡی]/;
+const JOINS_RIGHT =
+  /[آ-ةت-غـ-يٱ-ٳٮٯڡی]/;
+const ZWJ = "‍";
+
+function keepJoined(segments: Segment[]): Segment[] {
+  const result = segments.map((segment) => ({ ...segment }));
+  for (let index = 1; index < result.length; index += 1) {
+    const before = result[index - 1].text.replace(/[\p{M}‌‍]+$/u, "").slice(-1);
+    const after = result[index].text.charAt(0);
+    if (JOINS_LEFT.test(before) && JOINS_RIGHT.test(after)) {
+      result[index - 1].text += ZWJ;
+      result[index].text = ZWJ + result[index].text;
+    }
+  }
+  return result;
 }
 
 const pageCache = new Map<number, Promise<MushafPage>>();

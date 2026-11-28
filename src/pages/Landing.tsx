@@ -25,8 +25,28 @@ const principles = [
 
 const faqs = [
   {
-    question: "L’application impose-t-elle une routine ?",
-    answer: "Non. Aucun objectif quotidien, aucune série, aucun score.",
+    question: "Comment sont calculés les horaires de prière ?",
+    answer: `Selon ta position, ou la ville ou la mosquée que tu choisis. Le calcul vient du service AlAdhan : Fajr et Isha quand le soleil est à ${prayerCalculation.fajrAngle}° sous l’horizon, Maghrib ${prayerCalculation.maghribOffsetMinutes} minutes après le coucher du soleil, correction « angle based » pour les hautes latitudes. Ces réglages sont les mêmes pour tout le monde : seul l’endroit change. Pour l’Asr, tu choisis l’école dans les Réglages : standard (Shafi‘i, Maliki, Hanbali) ou Hanafi. Un écart de quelques minutes avec ta mosquée est possible.`,
+  },
+  {
+    question: "Comment fonctionnent les rappels de prière ?",
+    answer:
+      "Dans Réglages, tu choisis les prières et le délai : à l’heure, ou 5 à 30 minutes avant. Rawdah t’envoie une notification sur ton téléphone ou ton ordinateur, calculée avec la même méthode que les horaires, à l’heure de ta ville. Tu peux aussi recevoir un rappel pour les adhkar du matin et du soir, à l’heure de ton choix. Il faut autoriser les notifications. Rien d’autre n’est envoyé : pas de publicité.",
+  },
+  {
+    question: "Qu’est-ce que le mode Mushaf ?",
+    answer:
+      "Sur la page Coran, le mode Mushaf affiche le Coran page par page, comme un livre : les 604 pages du mushaf de Médine, avec la même mise en page. Les couleurs du tajwid se désactivent d’un bouton. Touche un verset pour l’écouter. Les boutons − et + règlent la taille.",
+  },
+  {
+    question: "D’où viennent le texte du Coran et les couleurs du tajwid ?",
+    answer:
+      "Le texte et la mise en page du mushaf viennent de Quran.com, en police KFGQPC Uthmanic Hafs (Complexe du roi Fahd). Les règles du tajwid sont celles indiquées par Quran.com, regroupées en 4 couleurs : madd (rouge), ghunna, ikhfa et iqlab (vert), qalqala (bleu), lettres non prononcées et idgham (gris).",
+  },
+  {
+    question: "Quels récitateurs, et l’écoute continue-t-elle écran verrouillé ?",
+    answer:
+      "Yasser Al-Dosari, Saad Al-Ghamdi, Hani Ar-Rifai, Mahmoud Khalil Al-Husary, Abdul Basit (Murattal), Maher Al-Muaiqly, Abdul Rahman As-Sudais, Saud Ash-Shuraim et Abu Bakr Ash-Shatri. L’audio vient de Quran.com et de mp3quran.net, une sourate entière à la fois, ce qui permet à l’écoute de continuer écran verrouillé et quand tu changes de page.",
   },
   {
     question: "D’où viennent les invocations ?",
@@ -34,37 +54,14 @@ const faqs = [
       "Des recueils de hadiths. Chaque invocation indique le rapporteur, le recueil, le numéro et le degré d’authenticité publiés par sunnah.com.",
   },
   {
-    question: "Comment sont calculés les horaires de prière ?",
-    answer: `Automatiquement, selon ta position : autorise la localisation une fois, les horaires de ta ville s’affichent chaque jour. Calcul : Fajr et Isha quand le soleil est à ${prayerCalculation.fajrAngle}° sous l’horizon, Maghrib ${prayerCalculation.maghribOffsetMinutes} minutes après le coucher du soleil. Un écart de quelques minutes avec ta mosquée est possible.`,
-  },
-  {
-    question: "Puis-je faire une pause pendant mes règles ?",
-    answer:
-      "Oui. Le mode ‘Udhr masque les créneaux de prière du planning. Le suivi du cycle enregistre les jours de règles.",
-  },
-  {
     question: "Où sont enregistrées mes données ?",
     answer:
-      "Notes, lectures et suivi du cycle sont enregistrés dans ton compte et disponibles sur tous tes appareils. La position reste sur l’appareil et sert uniquement au calcul des horaires.",
-  },
-  {
-    question: "Rawdah est-elle adaptée aux femmes musulmanes ?",
-    answer:
-      "Oui. Rawdah inclut le suivi du cycle, le compteur de jours de jeûne à rattraper (qada) et le mode ‘Udhr, qui masque les prières du planning pendant les règles.",
-  },
-  {
-    question: "Quels adhkar contient Rawdah ?",
-    answer: `${adhkarBySession.morning.length} invocations le matin et ${adhkarBySession.evening.length} le soir, dont la demande de pardon maîtresse (Sayyid al-istighfar), al-Ikhlas, al-Falaq et an-Nas. Chaque invocation affiche son rapporteur, son recueil, son numéro et son degré d’authenticité.`,
-  },
-  {
-    question: "Peut-on écouter le Coran dans Rawdah ?",
-    answer:
-      "Oui. Les 114 sourates se lisent et s’écoutent verset par verset, avec plusieurs récitateurs. La phonétique et la traduction française s’affichent sous chaque verset. L’écoute continue quand tu changes de page.",
+      "Dans ton compte : notes, lectures, suivi du cycle, progression des adhkar et réglages des rappels. Si tu actives les rappels de prière, la position choisie (coordonnées et nom du lieu) y est aussi enregistrée, pour calculer l’heure des notifications. Sur ton appareil seulement : le dernier verset écouté, le mode d’affichage du Coran et les modules affichés sur « Aujourd’hui ».",
   },
   {
     question: "Faut-il installer l’application ?",
     answer:
-      "Non. Rawdah fonctionne dans le navigateur. Tu peux l’ajouter à l’écran d’accueil du téléphone.",
+      "Non. Rawdah fonctionne dans le navigateur. Tu peux l’ajouter à l’écran d’accueil du téléphone. Sur iPhone, c’est nécessaire pour recevoir les notifications.",
   },
 ];
 
