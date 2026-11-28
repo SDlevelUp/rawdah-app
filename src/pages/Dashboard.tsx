@@ -40,6 +40,7 @@ import { PlaceSearch } from "@/components/dashboard/PlaceSearch";
 import { useMutation, useQuery } from "convex/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { DeleteAccountCard } from "@/components/dashboard/DeleteAccountCard";
 import { toast } from "sonner";
 
 type AdhkarReminderLocal = {
@@ -2404,16 +2405,19 @@ export default function Dashboard() {
                     </div>
                   </article>
                 </div>
+
+                <DeleteAccountCard />
               </section>
             )}
           </div>
 
           <footer className="mt-10 flex flex-col gap-3 border-t border-(--n-line) pt-5 text-[13px] text-(--n-muted) sm:flex-row sm:items-center sm:justify-between">
             <span>© Rawdah - Selon le Coran et la Sunna authentique</span>
-            <nav className="flex gap-6" aria-label="Pied de page">
+            <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Pied de page">
               <a href="/#journee" className="hover:text-(--n-ink)">La journée</a>
               <a href="/#sources" className="hover:text-(--n-ink)">Nos sources</a>
               <a href="/#faq" className="hover:text-(--n-ink)">Questions</a>
+              <a href="/confidentialite" className="hover:text-(--n-ink)">Confidentialité</a>
             </nav>
           </footer>
         </div>

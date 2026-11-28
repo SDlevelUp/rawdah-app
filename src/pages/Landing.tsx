@@ -507,10 +507,11 @@ export default function Landing() {
           </div>
           <div className="rw-wrap rw-footer-bar">
             <span>© Rawdah - Selon le Coran et la Sunna authentique</span>
-            <nav className="flex gap-6" aria-label="Pied de page">
+            <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Pied de page">
               <a href="#journee">La journée</a>
               <a href="#sources">Nos sources</a>
               <a href="#faq">Questions</a>
+              <a href="/confidentialite">Confidentialité</a>
             </nav>
           </div>
         </footer>

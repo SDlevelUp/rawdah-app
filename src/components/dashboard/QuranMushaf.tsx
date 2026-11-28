@@ -402,8 +402,33 @@ function MushafPageView({
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(body);
-    return () => observer.disconnect();
+    // Safari (iPhone) peut mesurer avant d'avoir appliqué la police : on
+    // recommence quand le navigateur a fini de charger les polices.
+    const remeasure = () => measure();
+    document.fonts.addEventListener("loadingdone", remeasure);
+    void document.fonts.ready.then(remeasure);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", remeasure);
+    };
   }, [data, lines]);
+
+  // Contrôle sur le résultat réel : si une ligne dépasse encore de la page
+  // (mesure faussée, police appliquée en retard…), on réduit le texte d'autant.
+  useLayoutEffect(() => {
+    const container = linesRef.current;
+    if (!container || !fontSize) return;
+    const shrinkIfOverflowing = () => {
+      let ratio = 1;
+      for (const line of container.querySelectorAll<HTMLElement>("[data-words]")) {
+        if (line.clientWidth && line.scrollWidth > line.clientWidth) {
+          ratio = Math.max(ratio, line.scrollWidth / line.clientWidth);
+        }
+      }
+      if (ratio > 1.005) setFontSize((current) => Math.max(6, Math.floor(current / ratio) - 1));
+    };
+    shrinkIfOverflowing();
+  }, [fontSize]);
 
   const chapterName = (surah: number) =>
     chapters.find((chapter) => chapter.id === surah)?.nameArabic ?? "";
@@ -635,23 +660,25 @@ export function QuranMushaf({
             />
             <span className="font-normal text-(--n-muted)">/ {MUSHAF_PAGES}</span>
           </label>
-          <select
-            className="n-select h-9!"
-            value={currentChapter?.id ?? ""}
-            onChange={(event) => {
-              const chapter = chapters.find((item) => item.id === Number(event.target.value));
-              if (chapter) goTo(chapter.startPage);
-            }}
-            aria-label="Aller à une sourate"
-            disabled={!chapters.length}
-          >
-            {chapters.map((chapter) => (
-              <option key={chapter.id} value={chapter.id}>
-                {chapter.id}. {chapter.nameSimple}
-                {chapter.nameFrench ? ` (${chapter.nameFrench})` : ""} - {chapter.nameArabic}
-              </option>
-            ))}
-          </select>
+          <span className="n-mushaf-select">
+            <select
+              className="n-select h-9!"
+              value={currentChapter?.id ?? ""}
+              onChange={(event) => {
+                const chapter = chapters.find((item) => item.id === Number(event.target.value));
+                if (chapter) goTo(chapter.startPage);
+              }}
+              aria-label="Aller à une sourate"
+              disabled={!chapters.length}
+            >
+              {chapters.map((chapter) => (
+                <option key={chapter.id} value={chapter.id}>
+                  {chapter.id}. {chapter.nameSimple}
+                  {chapter.nameFrench ? ` (${chapter.nameFrench})` : ""} - {chapter.nameArabic}
+                </option>
+              ))}
+            </select>
+          </span>
         </div>
         <button
           type="button"

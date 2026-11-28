@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as account from "../account.js";
 import type * as adhkarData from "../adhkarData.js";
 import type * as adhkarProgress from "../adhkarProgress.js";
 import type * as auth from "../auth.js";
@@ -31,6 +32,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  account: typeof account;
   adhkarData: typeof adhkarData;
   adhkarProgress: typeof adhkarProgress;
   auth: typeof auth;

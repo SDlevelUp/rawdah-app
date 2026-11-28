@@ -12,6 +12,7 @@
 .dashboard-shell,
 .n-landing {
   --n-bg: var(--nour-cream);
+  --n-danger: #a5281f;
   --n-paper: #fffdf9;
   --n-line: #e6e0d4;
   --n-ink: #1f2a22;
@@ -31,6 +32,7 @@
 .dashboard-shell.dark-dashboard,
 .n-landing.n-landing-dark {
   --n-bg: #202922;
+  --n-danger: #f0a8a2;
   --n-paper: #27312a;
   --n-line: #3d4940;
   --n-ink: #f5f4ed;
@@ -169,6 +171,16 @@
   border: 1px solid var(--n-line);
   background: transparent;
   color: var(--n-ink);
+}
+
+/* Action définitive (suppression du compte). */
+.n-btn-danger {
+  background: var(--n-danger);
+  color: #fff;
+}
+
+.dark-dashboard .n-btn-danger {
+  color: #2a1210;
 }
 
 .n-chip {
@@ -2901,10 +2913,25 @@
 .n-mushaf-goto { grid-area: goto; min-width: 0; }
 
 /* Le menu des sourates (noms longs) ne dépasse jamais la largeur de l’écran. */
-.n-mushaf-goto select {
+/* Conteneur qui coupe : Safari compte sinon le texte du menu dans la
+   largeur de la page. */
+.n-mushaf-select {
+  display: flex;
+  flex: 1 1 12rem;
   min-width: 0;
   max-width: 100%;
-  flex: 1 1 12rem;
+  overflow: hidden;
+}
+
+.n-mushaf-goto select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  /* Safari compte le texte d’une option trop longue dans la largeur de la
+     page : on le coupe avec « … » à l’intérieur du menu. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (min-width: 768px) {
