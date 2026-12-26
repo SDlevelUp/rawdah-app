@@ -1,4 +1,5 @@
 import { Email } from "@convex-dev/auth/providers/Email";
+import { ConvexError } from "convex/values";
 import { RandomReader, generateRandomString } from "@oslojs/crypto/random";
 
 // Envoie le code à six chiffres via le relais Hostinger (voir hostinger-mailer/README.md).
@@ -55,7 +56,15 @@ function emailCodeProvider(id: string) {
       return generateRandomString(random, "0123456789", 6);
     },
     async sendVerificationRequest({ identifier: email, token }) {
-      await sendCodeByEmail(email, token);
+      try {
+        await sendCodeByEmail(email, token);
+      } catch (error) {
+        // La cause technique reste dans les logs Convex ; l'utilisatrice voit un message clair.
+        console.error("Envoi du code impossible :", error);
+        throw new ConvexError(
+          "Le code n’a pas pu être envoyé à cette adresse. Vérifie qu’elle est bien écrite, puis réessaie dans quelques minutes.",
+        );
+      }
     },
   });
 }
