@@ -1,3 +1,4 @@
+import { JardinEntryCard } from "@/components/jardin/JardinCards";
 import { addDays, format, subDays } from "date-fns";
 import { fr } from "date-fns/locale";
 import { CirclePause, Lock } from "lucide-react";
@@ -128,6 +129,8 @@ type TodayViewProps = {
   notes: { id: string; title?: string; content: string; cardClass: string; urgent: boolean }[];
   onOpenAdhkar: (session: AdhkarSession) => void;
   onOpenQuran: () => void;
+  // Ouvre « Mon jardin » (onglet Coran).
+  onOpenJardin?: () => void;
   // Livre de Science bénéfique : en cours, sinon le prochain à lire.
   scienceBook: { title: string; author: string; status: "in-progress" | "to-read" } | null;
   onOpenScienceBooks: () => void;
@@ -148,6 +151,7 @@ export function TodayView({
   notes,
   onOpenAdhkar,
   onOpenQuran,
+  onOpenJardin,
   scienceBook,
   onOpenScienceBooks,
   onOpenCycle,
@@ -416,6 +420,14 @@ export function TodayView({
                 </button>
               </div>
             </article>
+
+            {onOpenJardin && (
+              <JardinEntryCard
+                variant="today"
+                onOpen={onOpenJardin}
+                soir={isExcusePeriod}
+              />
+            )}
 
             <article
               className="n-card n-card-tint n-rise flex flex-col"

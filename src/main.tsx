@@ -10,6 +10,7 @@ import "./index.css";
 // Lazy load route components for better code splitting
 const Landing = lazy(() => import("./pages/Landing.tsx"));
 const AuthPage = lazy(() => import("./pages/Auth.tsx"));
+const JardinDemo = lazy(() => import("./pages/JardinDemo.tsx"));
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const Privacy = lazy(() => import("./pages/Privacy.tsx"));
@@ -91,6 +92,7 @@ createRoot(document.getElementById("root")!).render(
                 }
               />
               <Route path="/confidentialite" element={<Privacy />} />
+              <Route path="/jardin" element={<JardinDemo />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

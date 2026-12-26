@@ -199,6 +199,7 @@ export default function Dashboard() {
   // Le lecteur du Coran reste monté après la première visite : l'écoute
   // continue pendant la navigation, dans une mini-fenêtre.
   const [hasOpenedQuran, setHasOpenedQuran] = useState(false);
+  const [openJardinSignal, setOpenJardinSignal] = useState(0);
   if (activeView === "quran" && !hasOpenedQuran) setHasOpenedQuran(true);
   // Choix manuel du ‘Udhr pour la journée ; sans choix, il suit le cycle noté.
   const [udhrOverride, setUdhrOverride] = useState<{
@@ -1173,6 +1174,10 @@ export default function Dashboard() {
                         setQuranResumeRequest(quranResumeTarget);
                         navigateToView("quran");
                       }}
+                      onOpenJardin={() => {
+                        navigateToView("quran");
+                        setOpenJardinSignal((current) => current + 1);
+                      }}
                       scienceBook={scienceBookToResume}
                       onOpenScienceBooks={() => {
                         navigateToView("science");
@@ -1429,6 +1434,8 @@ export default function Dashboard() {
                   resumePosition={quranResumeRequest}
                   isActive={activeView === "quran"}
                   onOpen={() => navigateToView("quran")}
+                  openJardinSignal={openJardinSignal}
+                  isExcusePeriod={isExcusePeriod}
                 />
               )}
 
