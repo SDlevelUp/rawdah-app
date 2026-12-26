@@ -1,0 +1,111 @@
+/* Animations du jardin. Chaque élément a déjà son aspect final ; les
+   animations ne font que le faire apparaître. Coupées si le téléphone
+   demande de réduire les animations. */
+.jd-drop {
+  opacity: 0;
+  animation: jd-drop 0.9s ease-in both;
+}
+.jd-d2 {
+  animation-delay: 0.25s;
+}
+.jd-d3 {
+  animation-delay: 0.5s;
+}
+@keyframes jd-drop {
+  0% {
+    transform: translateY(-24px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(44px);
+    opacity: 0;
+  }
+}
+.jd-sway {
+  transform-box: view-box;
+  transform-origin: 60px 97px;
+  animation: jd-sway 4s ease-in-out infinite;
+}
+.jd-sway.jd-after {
+  animation:
+    jd-bounce 0.6s 1.1s ease-out both,
+    jd-sway 4s 4s ease-in-out infinite;
+}
+@keyframes jd-sway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+@keyframes jd-bounce {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.04, 0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.jd-leaf-l,
+.jd-leaf-r {
+  transform-box: fill-box;
+  animation: jd-leaf 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.jd-leaf-l {
+  transform-origin: 100% 100%;
+}
+.jd-leaf-r {
+  transform-origin: 0% 100%;
+}
+@keyframes jd-leaf {
+  from {
+    transform: scale(0) rotate(20deg);
+    opacity: 0;
+  }
+}
+.jd-word {
+  animation: jd-fade 0.6s both;
+}
+@keyframes jd-fade {
+  from {
+    opacity: 0;
+  }
+}
+.jd-flower {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: jd-bloom 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes jd-bloom {
+  from {
+    transform: scale(0) rotate(-60deg);
+  }
+}
+.jd-pop {
+  animation: jd-pop 0.35s ease-out both;
+}
+@keyframes jd-pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jd-drop,
+  .jd-sway,
+  .jd-leaf-l,
+  .jd-leaf-r,
+  .jd-word,
+  .jd-flower,
+  .jd-pop {
+    animation: none !important;
+  }
+}

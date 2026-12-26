@@ -5,6 +5,8 @@ import {
 import type { QuranResumePosition } from "@/components/dashboard/quranPlaybackResume";
 import { ComposerCard } from "@/components/dashboard/ComposerCard";
 import { QuranDailyCards } from "@/components/dashboard/QuranDailyCards";
+import { Jardin } from "@/components/jardin/Jardin";
+import { JardinEntryCard } from "@/components/jardin/JardinCards";
 import { api } from "@/convex/_generated/api";
 import { PenLine } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -21,11 +23,22 @@ export function QuranJournal({
   resumePosition = null,
   isActive = true,
   onOpen,
+  openJardinSignal = 0,
+  isExcusePeriod = false,
 }: {
   resumePosition?: QuranResumePosition | null;
   isActive?: boolean;
   onOpen?: () => void;
+  // Change à chaque demande d'ouverture du jardin (carte « Arrosage du jour »).
+  openJardinSignal?: number;
+  isExcusePeriod?: boolean;
 }) {
+  const [isJardinOpen, setIsJardinOpen] = useState(openJardinSignal > 0);
+  const [seenJardinSignal, setSeenJardinSignal] = useState(openJardinSignal);
+  if (openJardinSignal !== seenJardinSignal) {
+    setSeenJardinSignal(openJardinSignal);
+    if (openJardinSignal > 0) setIsJardinOpen(true);
+  }
   const entries = useQuery(api.quranProgress.list, {});
   const addEntry = useMutation(api.quranProgress.add);
   const removeEntry = useMutation(api.quranProgress.remove);
@@ -127,6 +140,25 @@ export function QuranJournal({
       </div>
 
       <QuranDailyCards hidden={!isActive} />
+
+      {isActive && !isJardinOpen && (
+        <JardinEntryCard
+          onOpen={() => setIsJardinOpen(true)}
+          soir={isExcusePeriod}
+        />
+      )}
+      {isJardinOpen && (
+        <div
+          className="fixed inset-0 z-[80] overflow-y-auto bg-(--n-bg)"
+          role="dialog"
+          aria-label="Mon jardin"
+        >
+          <Jardin
+            soir={isExcusePeriod}
+            onClose={() => setIsJardinOpen(false)}
+          />
+        </div>
+      )}
 
       <QuranAudioReader
         isSavingProgress={isSavingAudioProgress}

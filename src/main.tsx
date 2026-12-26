@@ -10,6 +10,7 @@ import "./index.css";
 // Lazy load route components for better code splitting
 const Landing = lazy(() => import("./pages/Landing.tsx"));
 const AuthPage = lazy(() => import("./pages/Auth.tsx"));
+const JardinDemo = lazy(() => import("./pages/JardinDemo.tsx"));
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const Privacy = lazy(() => import("./pages/Privacy.tsx"));
@@ -64,39 +65,73 @@ class RootErrorBoundary extends React.Component<
 // Si VITE_CONVEX_PROXY_URL est défini (proxy Cloudflare, voir
 // cloudflare/convex-proxy/README.md), l'app passe par lui plutôt que par
 // *.convex.cloud, que certains antivirus bloquent.
-const convexProxyUrl = import.meta.env.VITE_CONVEX_PROXY_URL as string | undefined;
-const convex = new ConvexReactClient(
-  convexProxyUrl || (import.meta.env.VITE_CONVEX_URL as string),
-  { skipConvexDeploymentUrlCheck: Boolean(convexProxyUrl) },
-);
+const convexProxyUrl = import.meta.env.VITE_CONVEX_PROXY_URL as
+  | string
+  | undefined;
+const convexUrl =
+  convexProxyUrl || (import.meta.env.VITE_CONVEX_URL as string | undefined);
+// Sans adresse Convex (ex. aperçu Vercel sans variables), ConvexReactClient
+// plante avant le premier rendu : la page reste blanche. On garde alors au
+// moins les pages qui n'ont pas besoin de Convex (comme /jardin).
+const convex = convexUrl
+  ? new ConvexReactClient(convexUrl, {
+      skipConvexDeploymentUrlCheck: Boolean(convexProxyUrl),
+    })
+  : null;
+
+function NoConvexApp() {
+  return (
+    <BrowserRouter>
+      <Suspense fallback={<RouteLoading />}>
+        <Routes>
+          <Route path="/jardin" element={<JardinDemo />} />
+          <Route
+            path="*"
+            element={
+              <div className="min-h-screen flex items-center justify-center p-6 text-center text-sm text-muted-foreground">
+                Configuration manquante (VITE_CONVEX_URL) : seule la page
+                /jardin est disponible sur cet aperçu.
+              </div>
+            }
+          />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
+}
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <RootErrorBoundary>
-      <ConvexAuthProvider client={convex}>
-        <BrowserRouter>
-          <Suspense fallback={<RouteLoading />}>
-            <Routes>
-              <Route path="/" element={<Landing />} />
-              <Route
-                path="/auth"
-                element={<AuthPage redirectAfterAuth="/dashboard" />}
-              />
-              <Route
-                path="/dashboard"
-                element={
-                  <RequireAuth>
-                    <Dashboard />
-                  </RequireAuth>
-                }
-              />
-              <Route path="/confidentialite" element={<Privacy />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </BrowserRouter>
-        <Toaster />
-      </ConvexAuthProvider>
+      {!convex ? (
+        <NoConvexApp />
+      ) : (
+        <ConvexAuthProvider client={convex}>
+          <BrowserRouter>
+            <Suspense fallback={<RouteLoading />}>
+              <Routes>
+                <Route path="/" element={<Landing />} />
+                <Route
+                  path="/auth"
+                  element={<AuthPage redirectAfterAuth="/dashboard" />}
+                />
+                <Route
+                  path="/dashboard"
+                  element={
+                    <RequireAuth>
+                      <Dashboard />
+                    </RequireAuth>
+                  }
+                />
+                <Route path="/confidentialite" element={<Privacy />} />
+                <Route path="/jardin" element={<JardinDemo />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </BrowserRouter>
+          <Toaster />
+        </ConvexAuthProvider>
+      )}
     </RootErrorBoundary>
   </StrictMode>,
 );
