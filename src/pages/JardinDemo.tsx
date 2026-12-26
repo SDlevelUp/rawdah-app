@@ -7,7 +7,7 @@ export default function JardinDemo() {
   const [soir, setSoir] = useState(false);
   return (
     <div className="dashboard-shell min-h-dvh bg-(--n-bg) font-sans">
-      <div className="mx-auto flex max-w-[560px] items-center justify-between gap-3 px-4 pt-3 text-[13px] text-(--n-muted) sm:px-6">
+      <div className="mx-auto flex max-w-[560px] lg:max-w-[1080px] lg:px-10 items-center justify-between gap-3 px-4 pt-3 text-[13px] text-(--n-muted) sm:px-6">
         <span>Aperçu de test</span>
         <label className="flex min-h-11 items-center gap-2">
           <input

@@ -223,7 +223,9 @@ export function Jardin({
       className="min-h-full bg-(--n-bg) text-(--n-ink)"
       style={soir ? SOIR_VARS : undefined}
     >
-      <div className="mx-auto w-full max-w-[560px] px-4 pb-16 pt-4 sm:px-6">
+      <div
+        className={`mx-auto w-full px-4 pb-16 pt-4 sm:px-6 ${view.name === "home" ? "max-w-[560px] lg:max-w-[1080px] lg:px-10 lg:pt-8" : "max-w-[560px] lg:pt-8"}`}
+      >
         {view.name === "home" && (
           <JardinHome
             progress={progress}
@@ -310,205 +312,217 @@ function JardinHome({
         </button>
       )}
 
-      <header className="flex flex-col gap-2.5">
-        <span className="n-label">
-          {soir ? "Pendant tes règles" : "Apprendre"}
-        </span>
-        <div className="flex items-end justify-between gap-3">
-          <h1 className="n-display m-0 text-[36px] leading-tight">
-            {soir ? "Lumière du soir" : "Mon jardin"}
-          </h1>
-          <span
-            className="font-['Amiri'] text-[30px] leading-tight text-(--n-sage)"
-            lang="ar"
-            dir="rtl"
-          >
-            رَوْضَة
-          </span>
-        </div>
-        <p className="m-0 text-[16px] leading-relaxed text-(--n-muted)">
-          {soir
-            ? "Ton jardin se repose avec toi. Ces jours-ci, on écoute et on invoque, à ton rythme."
-            : "Rawdah veut dire « jardin ». Ici, chaque racine arabe du Coran pousse sous la terre, et chaque mot appris devient une feuille."}
-        </p>
-      </header>
-
-      {showReturn && (
-        <div className="n-card n-card-tint jd-pop">
-          <p className="n-display m-0 text-[20px]">Ton jardin t’attendait.</p>
-          <p className="mt-2 text-[15px] leading-relaxed text-(--n-muted)">
-            Tu étais partie {pauseDays} jours. Tes {wordCount} mots sont
-            toujours là, bien enracinés. Pas de série perdue, on reprend là où
-            tu t’étais arrêtée.
-          </p>
-        </div>
-      )}
-
-      {today ? (
-        <div className="n-card n-card-tint flex flex-col gap-3">
-          <span className="n-label">
-            {soir ? "Écoute du jour · 3 min" : "Arrosage du jour · 3 min"}
-          </span>
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex flex-col gap-1">
-              <p className="m-0 text-[21px] font-semibold leading-snug">
-                La plante {deLa(today.sens)}
-              </p>
-              <p className="m-0 text-[15px] leading-relaxed text-(--n-muted)">
-                Un verset à écouter, un mot à découvrir, puis à retrouver
-                ailleurs.
-              </p>
-            </div>
-            <JardinPlant
-              stage="graine"
-              letters={today.letters}
-              size={64}
-              tone={tone}
-              animate="balance"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={() => onWater(today.root)}
-            className="n-btn n-btn-sage self-start"
-            style={{ height: 50 }}
-          >
-            <Droplet size={18} /> Arroser
-          </button>
-        </div>
-      ) : (
-        <div className="n-card n-card-tint">
-          <span className="n-label">Parterre complet</span>
-          <p className="n-display mt-3 text-[20px]">
-            Ma salat a fleuri, ma sha Allah.
-          </p>
-          <p className="mt-1 text-[15px] text-(--n-muted)">
-            Tu peux réécouter chaque plante. Le prochain parterre arrive
-            bientôt.
-          </p>
-        </div>
-      )}
-
-      <section
-        className="n-card flex flex-col gap-4"
-        aria-label="Parterre Ma salat"
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <span className="n-label">Parterre</span>
-            <p className="m-0 text-[22px] font-semibold">Ma salat</p>
-            <p className="m-0 text-[14px] text-(--n-muted)">
-              Les racines d’Al-Fatiha, mot à mot
-            </p>
-          </div>
-          <span className="n-chip whitespace-nowrap">
-            {grown} sur {parterreSalat.length} ont poussé
-          </span>
-        </div>
-        <div className="grid grid-cols-4 gap-x-1 gap-y-3 rounded-2xl bg-(--n-bg) px-1.5 py-3">
-          {parterreSalat.map((item) => (
-            <button
-              key={item.root}
-              type="button"
-              onClick={() => onOpen(item.root)}
-              className="flex min-h-11 flex-col items-center gap-0.5"
-              aria-label={`Plante ${item.letters}, ${item.sens}`}
-            >
-              <JardinPlant
-                stage={stageOf(item, Boolean(progress.watered[item.root]))}
-                letters={item.letters}
-                size={70}
-                tone={tone}
-                animate={today?.root === item.root ? "balance" : "aucune"}
-              />
-              <span className="text-[12px] text-(--n-muted)">{item.sens}</span>
-            </button>
-          ))}
-        </div>
-        <ul className="m-0 flex list-none flex-col gap-1 border-t border-(--n-line) p-0 pt-3 text-[12px] text-(--n-muted)">
-          <li>Sous la terre : les 3 lettres de la racine</li>
-          <li>Feuille : un mot appris</li>
-          <li>
-            Fleur : au moins 3 mots de la racine, retrouvés dans plusieurs
-            sourates
-          </li>
-        </ul>
-      </section>
-
-      {soir && (
-        <section
-          className="n-card flex flex-col gap-3"
-          aria-label="Invocation du jour"
-        >
-          <span className="n-label">Invocation du jour</span>
-          <p className="n-arabic m-0 text-[24px] leading-[1.9]" lang="ar">
-            {invocationSoir.arabic}
-          </p>
-          <p className="m-0 text-[15px] leading-relaxed">
-            {invocationSoir.translation}
-          </p>
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[13px] text-(--n-muted)">
-              Sourate 2, verset 201 (extrait) · Saad Al-Ghamdi
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-8">
+        <div className="flex flex-col gap-5">
+          <header className="flex flex-col gap-2.5">
+            <span className="n-label">
+              {soir ? "Pendant tes règles" : "Apprendre"}
             </span>
-            <PlayButton
-              surah={2}
-              ayah={201}
-              audio={audio}
-              size={48}
-              label="l’invocation"
-            />
-          </div>
-          <p className="m-0 border-t border-(--n-line) pt-3 text-[14px] text-(--n-muted)">
-            Tu connais{" "}
-            <span className="font-['Amiri'] text-[19px]" lang="ar">
-              {invocationSoir.motConnu}
-            </span>{" "}
-            : il vient de la racine ر ب ب, comme رَبِّ dans Al-Fatiha.
-          </p>
-          {audio.error && (
-            <p className="m-0 text-[13px] text-(--n-danger)">{audio.error}</p>
-          )}
-        </section>
-      )}
-
-      <section
-        className="flex flex-col gap-2.5"
-        aria-label="Prochains parterres"
-      >
-        <span className="n-label">Prochains parterres</span>
-        {[
-          ["Miséricorde", "Les mots de la rahma dans le Coran"],
-          ["Invocations", "Les « Rabbana » du Coran"],
-          ["Mes sourates", "Les sourates que tu récites"],
-        ].map(([name, desc]) => (
-          <div
-            key={name}
-            className="flex items-center gap-3 rounded-2xl border border-(--n-line) bg-(--n-paper) px-4 py-3"
-          >
-            <JardinPlant stage="graine" letters="" size={30} tone={tone} />
-            <div className="flex flex-1 flex-col">
-              <span className="text-[16px] font-semibold">{name}</span>
-              <span className="text-[13px] text-(--n-muted)">{desc}</span>
+            <div className="flex items-end justify-between gap-3">
+              <h1 className="n-display m-0 text-[36px] leading-tight">
+                {soir ? "Lumière du soir" : "Mon jardin"}
+              </h1>
+              <span
+                className="font-['Amiri'] text-[30px] leading-tight text-(--n-sage)"
+                lang="ar"
+                dir="rtl"
+              >
+                رَوْضَة
+              </span>
             </div>
-            <span className="text-[13px] text-(--n-muted)">Bientôt</span>
-          </div>
-        ))}
-      </section>
+            <p className="m-0 text-[16px] leading-relaxed text-(--n-muted)">
+              {soir
+                ? "Ton jardin se repose avec toi. Ces jours-ci, on écoute et on invoque, à ton rythme."
+                : "Rawdah veut dire « jardin ». Ici, chaque racine arabe du Coran pousse sous la terre, et chaque mot appris devient une feuille."}
+            </p>
+          </header>
 
-      <p className="m-0 text-center text-[14px] leading-relaxed text-(--n-muted)">
-        Ce que tu apprends reste planté en toi, même après une longue pause.
-      </p>
-      <SourceLine />
-      {onReset && (
-        <button
-          type="button"
-          onClick={onReset}
-          className="self-center text-[13px] text-(--n-muted) underline"
-        >
-          Remettre le jardin à zéro (test)
-        </button>
-      )}
+          {showReturn && (
+            <div className="n-card n-card-tint jd-pop">
+              <p className="n-display m-0 text-[20px]">
+                Ton jardin t’attendait.
+              </p>
+              <p className="mt-2 text-[15px] leading-relaxed text-(--n-muted)">
+                Tu étais partie {pauseDays} jours. Tes {wordCount} mots sont
+                toujours là, bien enracinés. Pas de série perdue, on reprend là
+                où tu t’étais arrêtée.
+              </p>
+            </div>
+          )}
+
+          {today ? (
+            <div className="n-card n-card-tint flex flex-col gap-3">
+              <span className="n-label">
+                {soir ? "Écoute du jour · 3 min" : "Arrosage du jour · 3 min"}
+              </span>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-col gap-1">
+                  <p className="m-0 text-[21px] font-semibold leading-snug">
+                    La plante {deLa(today.sens)}
+                  </p>
+                  <p className="m-0 text-[15px] leading-relaxed text-(--n-muted)">
+                    Un verset à écouter, un mot à découvrir, puis à retrouver
+                    ailleurs.
+                  </p>
+                </div>
+                <JardinPlant
+                  stage="graine"
+                  letters={today.letters}
+                  size={64}
+                  tone={tone}
+                  animate="balance"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => onWater(today.root)}
+                className="n-btn n-btn-sage self-start"
+                style={{ height: 50 }}
+              >
+                <Droplet size={18} /> Arroser
+              </button>
+            </div>
+          ) : (
+            <div className="n-card n-card-tint">
+              <span className="n-label">Parterre complet</span>
+              <p className="n-display mt-3 text-[20px]">
+                Ma salat a fleuri, ma sha Allah.
+              </p>
+              <p className="mt-1 text-[15px] text-(--n-muted)">
+                Tu peux réécouter chaque plante. Le prochain parterre arrive
+                bientôt.
+              </p>
+            </div>
+          )}
+
+          {soir && (
+            <section
+              className="n-card flex flex-col gap-3"
+              aria-label="Invocation du jour"
+            >
+              <span className="n-label">Invocation du jour</span>
+              <p className="n-arabic m-0 text-[24px] leading-[1.9]" lang="ar">
+                {invocationSoir.arabic}
+              </p>
+              <p className="m-0 text-[15px] leading-relaxed">
+                {invocationSoir.translation}
+              </p>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[13px] text-(--n-muted)">
+                  Sourate 2, verset 201 (extrait) · Saad Al-Ghamdi
+                </span>
+                <PlayButton
+                  surah={2}
+                  ayah={201}
+                  audio={audio}
+                  size={48}
+                  label="l’invocation"
+                />
+              </div>
+              <p className="m-0 border-t border-(--n-line) pt-3 text-[14px] text-(--n-muted)">
+                Tu connais{" "}
+                <span className="font-['Amiri'] text-[19px]" lang="ar">
+                  {invocationSoir.motConnu}
+                </span>{" "}
+                : il vient de la racine ر ب ب, comme رَبِّ dans Al-Fatiha.
+              </p>
+              {audio.error && (
+                <p className="m-0 text-[13px] text-(--n-danger)">
+                  {audio.error}
+                </p>
+              )}
+            </section>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-5">
+          <section
+            className="n-card flex flex-col gap-4"
+            aria-label="Parterre Ma salat"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col gap-1">
+                <span className="n-label">Parterre</span>
+                <p className="m-0 text-[22px] font-semibold">Ma salat</p>
+                <p className="m-0 text-[14px] text-(--n-muted)">
+                  Les racines d’Al-Fatiha, mot à mot
+                </p>
+              </div>
+              <span className="n-chip whitespace-nowrap">
+                {grown} sur {parterreSalat.length} ont poussé
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-x-1 gap-y-3 rounded-2xl bg-(--n-bg) px-1.5 py-3">
+              {parterreSalat.map((item) => (
+                <button
+                  key={item.root}
+                  type="button"
+                  onClick={() => onOpen(item.root)}
+                  className="flex min-h-11 flex-col items-center gap-0.5"
+                  aria-label={`Plante ${item.letters}, ${item.sens}`}
+                >
+                  <JardinPlant
+                    stage={stageOf(item, Boolean(progress.watered[item.root]))}
+                    letters={item.letters}
+                    size={70}
+                    tone={tone}
+                    animate={today?.root === item.root ? "balance" : "aucune"}
+                  />
+                  <span className="text-[12px] text-(--n-muted)">
+                    {item.sens}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <ul className="m-0 flex list-none flex-col gap-1 border-t border-(--n-line) p-0 pt-3 text-[12px] text-(--n-muted)">
+              <li>Sous la terre : les 3 lettres de la racine</li>
+              <li>Feuille : un mot appris</li>
+              <li>
+                Fleur : au moins 3 mots de la racine, retrouvés dans plusieurs
+                sourates
+              </li>
+            </ul>
+          </section>
+
+          <section
+            className="flex flex-col gap-2.5"
+            aria-label="Prochains parterres"
+          >
+            <span className="n-label">Prochains parterres</span>
+            {[
+              ["Miséricorde", "Les mots de la rahma dans le Coran"],
+              ["Invocations", "Les « Rabbana » du Coran"],
+              ["Mes sourates", "Les sourates que tu récites"],
+            ].map(([name, desc]) => (
+              <div
+                key={name}
+                className="flex items-center gap-3 rounded-2xl border border-(--n-line) bg-(--n-paper) px-4 py-3"
+              >
+                <JardinPlant stage="graine" letters="" size={30} tone={tone} />
+                <div className="flex flex-1 flex-col">
+                  <span className="text-[16px] font-semibold">{name}</span>
+                  <span className="text-[13px] text-(--n-muted)">{desc}</span>
+                </div>
+                <span className="text-[13px] text-(--n-muted)">Bientôt</span>
+              </div>
+            ))}
+          </section>
+
+          <p className="m-0 text-center text-[14px] leading-relaxed text-(--n-muted)">
+            Ce que tu apprends reste planté en toi, même après une longue pause.
+          </p>
+          <SourceLine />
+          {onReset && (
+            <button
+              type="button"
+              onClick={onReset}
+              className="self-center text-[13px] text-(--n-muted) underline"
+            >
+              Remettre le jardin à zéro (test)
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -699,7 +713,7 @@ function JardinArrosage({
   };
 
   return (
-    <div className="flex min-h-[calc(100dvh-96px)] flex-col gap-5">
+    <div className="flex min-h-[calc(100dvh-96px)] md:min-h-0 flex-col gap-5">
       <div className="flex items-center justify-between">
         <button
           type="button"
