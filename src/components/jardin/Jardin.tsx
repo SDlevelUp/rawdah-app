@@ -40,11 +40,9 @@ function wordsOf(racine: JardinRacine) {
 }
 
 function stageOf(racine: JardinRacine, watered: boolean): JardinStage {
-  if (!watered) return "graine";
-  const count = wordsOf(racine).length;
-  if (count >= 3) return "fleur";
-  if (count === 2) return "jeune";
-  return "pousse";
+  // Chaque arrosage fait fleurir la plante ; ses feuilles portent les mots appris.
+  void racine;
+  return watered ? "fleur" : "graine";
 }
 
 function leafCount(stage: JardinStage) {
@@ -440,6 +438,8 @@ function JardinHome({
         </section>
       )}
 
+      {!soir && <VersetDuJour progress={progress} audio={audio} />}
+
       <ParterresSection
         progress={progress}
         tone={tone}
@@ -463,6 +463,113 @@ function JardinHome({
         )}
       </div>
     </div>
+  );
+}
+
+// Verset du jour : un verset où apparaît une racine déjà arrosée, qui change chaque jour.
+// Avant le premier arrosage, une invocation du Coran.
+function VersetDuJour({
+  progress,
+  audio,
+}: {
+  progress: Progress;
+  audio: ReturnType<typeof useVersePlayer>;
+}) {
+  const [day] = useState(() => Math.floor(Date.now() / 86_400_000));
+  const choix = useMemo(() => {
+    const versets = toutesRacines
+      .filter((item) => progress.watered[item.root])
+      .flatMap((item) => [
+        { racine: item, verset: item.ecoute },
+        { racine: item, verset: item.retrouve },
+      ]);
+    if (versets.length === 0) return null;
+    return versets[day % versets.length];
+  }, [progress, day]);
+
+  if (!choix) {
+    return (
+      <section
+        className="n-card flex flex-col gap-3"
+        aria-label="Invocation du jour"
+      >
+        <span className="n-label">Invocation du jour</span>
+        <p className="n-arabic m-0 text-[24px] leading-[1.9]" lang="ar">
+          {invocationSoir.arabic}
+        </p>
+        <p className="m-0 text-[15px] leading-relaxed">
+          {invocationSoir.translation}
+        </p>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[13px] text-(--n-muted)">
+            Sourate 2, verset 201 (extrait) · Saad Al-Ghamdi
+          </span>
+          <PlayButton
+            surah={2}
+            ayah={201}
+            audio={audio}
+            size={48}
+            label="l’invocation"
+          />
+        </div>
+        <p className="m-0 border-t border-(--n-line) pt-3 text-[14px] text-(--n-muted)">
+          Arrose ta première plante : demain, ce verset viendra de tes mots.
+        </p>
+      </section>
+    );
+  }
+
+  const { racine, verset } = choix;
+  const connus = verset.cible.map((index) => verset.words[index]);
+  return (
+    <section className="n-card flex flex-col gap-3" aria-label="Verset du jour">
+      <span className="n-label">Verset du jour · avec tes mots</span>
+      <p className="n-arabic m-0 text-[24px] leading-[1.9]" lang="ar" dir="rtl">
+        {verset.words.map((word, index) => (
+          <span key={index}>
+            {index > 0 && " "}
+            <span
+              className={
+                verset.cible.includes(index)
+                  ? "rounded-md bg-(--n-sage-tint) px-1 text-(--n-sage-dark)"
+                  : undefined
+              }
+            >
+              {word.ar}
+            </span>
+          </span>
+        ))}
+      </p>
+      <p className="m-0 text-[15px] leading-relaxed">
+        {verset.words.map((word) => word.fr).join(" ")}
+      </p>
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[13px] text-(--n-muted)">
+          {reference(verset.surah, verset.ayah)} · Saad Al-Ghamdi
+        </span>
+        <PlayButton
+          surah={verset.surah}
+          ayah={verset.ayah}
+          audio={audio}
+          size={48}
+          label="le verset"
+        />
+      </div>
+      <p className="m-0 border-t border-(--n-line) pt-3 text-[14px] text-(--n-muted)">
+        Tu reconnais{" "}
+        <span className="font-['Amiri'] text-[19px]" lang="ar">
+          {connus.map((word) => cleanAr(word.ar)).join(" · ")}
+        </span>{" "}
+        : racine{" "}
+        <span lang="ar" className="font-['Amiri'] text-[17px]">
+          {racine.letters}
+        </span>
+        , {idee(racine.sens)}.
+      </p>
+      {audio.error && (
+        <p className="m-0 text-[13px] text-(--n-danger)">{audio.error}</p>
+      )}
+    </section>
   );
 }
 
@@ -545,8 +652,8 @@ function ParterresSection({
       <div className="flex flex-col gap-1">
         <p className="m-0 text-[15px] text-(--n-muted)">{active.description}</p>
         <p className="m-0 text-[12px] text-(--n-muted)">
-          Sous la terre : les 3 lettres · Feuille : un mot appris · Fleur : 3
-          mots retrouvés
+          Sous la terre : les 3 lettres · Feuille : un mot appris · Fleur :
+          racine arrosée
         </p>
       </div>
 
@@ -770,6 +877,9 @@ function JardinArrosage({
   onOpenPlant: () => void;
 }) {
   const [step, setStep] = useState(1);
+  // État au début de la séance : l'arrosage enregistré à l'étape 3 ne doit pas
+  // changer le texte ni l'animation de fin.
+  const [dejaArrosee] = useState(wasWatered);
   const [picked, setPicked] = useState<number | null>(null);
   const tone = soir ? "soir" : "sauge";
   const { ecoute, retrouve } = racine;
@@ -780,7 +890,7 @@ function JardinArrosage({
   const foundWord = found ? retrouve.words[picked] : null;
   const words = useMemo(() => wordsOf(racine), [racine]);
   const finalStage = stageOf(racine, true);
-  const before = wasWatered ? leafCount(finalStage) : 0;
+  const before = dejaArrosee ? leafCount(finalStage) : 0;
   const letters = racine.letters.split(" ");
 
   const next = () => {
@@ -1033,9 +1143,21 @@ function JardinArrosage({
               : "Ta plante a poussé"}
           </h1>
           <p className="m-0 text-[16px] leading-relaxed text-(--n-muted)">
-            {wasWatered
-              ? "Tu as réarrosé tes mots : ils s’enracinent encore un peu plus."
-              : `${words.length} mots poussent maintenant sur ta plante : ${words.map((word) => cleanAr(word.ar)).join(" ، ")}.`}
+            {dejaArrosee ? (
+              "Tu as réarrosé tes mots : ils s’enracinent encore un peu plus."
+            ) : (
+              <>
+                {words.length} mots poussent maintenant sur ta plante :{" "}
+                <span
+                  lang="ar"
+                  dir="rtl"
+                  className="font-['Amiri'] text-[19px]"
+                >
+                  {words.map((word) => cleanAr(word.ar)).join(" ، ")}
+                </span>
+                .
+              </>
+            )}
           </p>
           <p className="m-0 text-[15px] text-(--n-muted)">
             3 minutes, c’est tout pour aujourd’hui.
