@@ -460,8 +460,19 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                   <CardTitle>
                     {codeStep.kind === "verify" ? "Confirme ton adresse" : "Nouveau mot de passe"}
                   </CardTitle>
-                  <CardDescription>
-                    Nous avons envoyé un code à {codeStep.email}. Pense à regarder dans tes spams.
+                  <CardDescription className="space-y-2">
+                    <span className="block">
+                      Nous avons envoyé un code à 6 chiffres à {codeStep.email}. Il est valable
+                      15 minutes.
+                    </span>
+                    <span className="block">
+                      L’e-mail vient de contact.rawdah@sdlevelup.fr et s’intitule «{" "}
+                      {codeStep.kind === "verify"
+                        ? "Confirme ton adresse Rawdah"
+                        : "Réinitialise ton mot de passe Rawdah"}{" "}
+                      ». Pas dans ta boîte de réception ? Regarde dans tes spams ou courriers
+                      indésirables.
+                    </span>
                   </CardDescription>
                 </CardHeader>
                 <form onSubmit={handleCodeSubmit}>

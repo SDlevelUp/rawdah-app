@@ -2,8 +2,12 @@ import { Email } from "@convex-dev/auth/providers/Email";
 import { ConvexError } from "convex/values";
 import { RandomReader, generateRandomString } from "@oslojs/crypto/random";
 
+// But de l'e-mail : le relais adapte le sujet et le texte (inscription, mot de
+// passe oublié, connexion par code). Un relais plus ancien ignore ce champ.
+type CodePurpose = "verify" | "reset" | "login";
+
 // Envoie le code à six chiffres via le relais Hostinger (voir hostinger-mailer/README.md).
-async function sendCodeByEmail(email: string, token: string) {
+async function sendCodeByEmail(email: string, token: string, purpose: CodePurpose) {
   const mailerUrl = process.env.NOUR_MAILER_URL;
   const mailerApiKey = process.env.NOUR_MAILER_API_KEY;
 
@@ -24,7 +28,7 @@ async function sendCodeByEmail(email: string, token: string) {
       Authorization: `Bearer ${mailerApiKey}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ to: email, otp: token }),
+    body: JSON.stringify({ to: email, otp: token, purpose }),
   });
 
   if (!response.ok) {
@@ -43,7 +47,7 @@ async function sendCodeByEmail(email: string, token: string) {
 }
 
 // Même code à six chiffres (valable 15 minutes) pour chaque usage, seul l'identifiant change.
-function emailCodeProvider(id: string) {
+function emailCodeProvider(id: string, purpose: CodePurpose) {
   return Email({
     id,
     maxAge: 60 * 15, // 15 minutes
@@ -57,7 +61,7 @@ function emailCodeProvider(id: string) {
     },
     async sendVerificationRequest({ identifier: email, token }) {
       try {
-        await sendCodeByEmail(email, token);
+        await sendCodeByEmail(email, token, purpose);
       } catch (error) {
         // La cause technique reste dans les logs Convex ; l'utilisatrice voit un message clair.
         console.error("Envoi du code impossible :", error);
@@ -70,8 +74,8 @@ function emailCodeProvider(id: string) {
 }
 
 // Connexion par code seul (anciennes inscrites ; plus proposée sur la page).
-export const emailOtp = emailCodeProvider("email-otp");
+export const emailOtp = emailCodeProvider("email-otp", "login");
 // Code envoyé une seule fois à l'inscription par mot de passe, pour confirmer l'adresse.
-export const passwordVerify = emailCodeProvider("password-verify");
+export const passwordVerify = emailCodeProvider("password-verify", "verify");
 // Code de « Mot de passe oublié ».
-export const passwordReset = emailCodeProvider("password-reset");
+export const passwordReset = emailCodeProvider("password-reset", "reset");
