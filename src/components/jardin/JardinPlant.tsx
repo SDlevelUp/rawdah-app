@@ -48,6 +48,7 @@ export function JardinPlant({
   tone = "sauge",
   animate = "aucune",
   fromLeaves = 0,
+  crop = false,
   className,
 }: {
   stage: JardinStage;
@@ -60,6 +61,8 @@ export function JardinPlant({
   animate?: "aucune" | "pousse" | "balance";
   // Nombre de feuilles déjà là avant l'arrosage : les suivantes poussent une à une.
   fromLeaves?: number;
+  // Coupe le ciel vide au-dessus des petites plantes (grilles de parterre).
+  crop?: boolean;
   className?: string;
 }) {
   const i = Math.max(0, STAGES.indexOf(stage));
@@ -81,12 +84,13 @@ export function JardinPlant({
   };
   const grow = animate === "pousse";
   const fc = 21;
+  const top = crop ? [84, 60, 36, 0, 0][i] : 0;
 
   return (
     <svg
-      viewBox="0 0 120 160"
+      viewBox={`0 ${top} 120 ${160 - top}`}
       width={size}
-      height={Math.round((size * 160) / 120)}
+      height={Math.round((size * (160 - top)) / 120)}
       aria-hidden="true"
       className={className}
       style={{ display: "block", overflow: "visible" }}
