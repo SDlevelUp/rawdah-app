@@ -1,4 +1,4 @@
-import { parterreSalat } from "@/data/jardin";
+import { toutesRacines } from "@/data/jardin";
 
 // ---------- Progression (gardée sur l'appareil, sans compte) ----------
 
@@ -36,8 +36,8 @@ export function saveProgress(progress: Progress) {
 export function jardinResume() {
   const progress = readProgress();
   return {
-    today: parterreSalat.find((item) => !progress.watered[item.root]) ?? null,
-    grown: parterreSalat.filter((item) => progress.watered[item.root]).length,
-    total: parterreSalat.length,
+    today: toutesRacines.find((item) => !progress.watered[item.root]) ?? null,
+    grown: toutesRacines.filter((item) => progress.watered[item.root]).length,
+    total: toutesRacines.length,
   };
 }
