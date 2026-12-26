@@ -4,7 +4,9 @@ import {
   invocationSoir,
   jardinSource,
   nomsSourates,
-  parterreSalat,
+  parterres,
+  toutesRacines,
+  type JardinParterre,
   type JardinRacine,
   type JardinVerset,
 } from "@/data/jardin";
@@ -216,7 +218,7 @@ export function Jardin({
   const racine =
     view.name === "home"
       ? null
-      : (parterreSalat.find((item) => item.root === view.root) ?? null);
+      : (toutesRacines.find((item) => item.root === view.root) ?? null);
 
   return (
     <div
@@ -291,11 +293,8 @@ function JardinHome({
 }) {
   const tone = soir ? "soir" : "sauge";
   const today =
-    parterreSalat.find((item) => !progress.watered[item.root]) ?? null;
-  const grown = parterreSalat.filter(
-    (item) => progress.watered[item.root],
-  ).length;
-  const wordCount = parterreSalat
+    toutesRacines.find((item) => !progress.watered[item.root]) ?? null;
+  const wordCount = toutesRacines
     .filter((item) => progress.watered[item.root])
     .reduce((sum, item) => sum + wordsOf(item).length, 0);
   const showReturn = pauseDays >= PAUSE_DAYS && wordCount > 0;
@@ -358,7 +357,7 @@ function JardinHome({
               <div className="flex items-center justify-between gap-3">
                 <div className="flex flex-col gap-1">
                   <p className="m-0 text-[21px] font-semibold leading-snug">
-                    La plante {deLa(today.sens)}
+                    {titrePlante(today.sens, today.letters)}
                   </p>
                   <p className="m-0 text-[15px] leading-relaxed text-(--n-muted)">
                     Un verset à écouter, un mot à découvrir, puis à retrouver
@@ -386,7 +385,7 @@ function JardinHome({
             <div className="n-card n-card-tint">
               <span className="n-label">Parterre complet</span>
               <p className="n-display mt-3 text-[20px]">
-                Ma salat a fleuri, ma sha Allah.
+                Ton jardin a fleuri, ma sha Allah.
               </p>
               <p className="mt-1 text-[15px] text-(--n-muted)">
                 Tu peux réécouter chaque plante. Le prochain parterre arrive
@@ -436,53 +435,16 @@ function JardinHome({
         </div>
 
         <div className="flex flex-col gap-5">
-          <section
-            className="n-card flex flex-col gap-4"
-            aria-label="Parterre Ma salat"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex flex-col gap-1">
-                <span className="n-label">Parterre</span>
-                <p className="m-0 text-[22px] font-semibold">Ma salat</p>
-                <p className="m-0 text-[14px] text-(--n-muted)">
-                  Les racines d’Al-Fatiha, mot à mot
-                </p>
-              </div>
-              <span className="n-chip whitespace-nowrap">
-                {grown} sur {parterreSalat.length} ont poussé
-              </span>
-            </div>
-            <div className="grid grid-cols-4 gap-x-1 gap-y-3 rounded-2xl bg-(--n-bg) px-1.5 py-3">
-              {parterreSalat.map((item) => (
-                <button
-                  key={item.root}
-                  type="button"
-                  onClick={() => onOpen(item.root)}
-                  className="flex min-h-11 flex-col items-center gap-0.5"
-                  aria-label={`Plante ${item.letters}, ${item.sens}`}
-                >
-                  <JardinPlant
-                    stage={stageOf(item, Boolean(progress.watered[item.root]))}
-                    letters={item.letters}
-                    size={70}
-                    tone={tone}
-                    animate={today?.root === item.root ? "balance" : "aucune"}
-                  />
-                  <span className="text-[12px] text-(--n-muted)">
-                    {item.sens}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <ul className="m-0 flex list-none flex-col gap-1 border-t border-(--n-line) p-0 pt-3 text-[12px] text-(--n-muted)">
-              <li>Sous la terre : les 3 lettres de la racine</li>
-              <li>Feuille : un mot appris</li>
-              <li>
-                Fleur : au moins 3 mots de la racine, retrouvés dans plusieurs
-                sourates
-              </li>
-            </ul>
-          </section>
+          {parterres.map((parterre) => (
+            <ParterreCard
+              key={parterre.id}
+              parterre={parterre}
+              progress={progress}
+              tone={tone}
+              todayRoot={today?.root}
+              onOpen={onOpen}
+            />
+          ))}
 
           <section
             className="flex flex-col gap-2.5"
@@ -490,7 +452,7 @@ function JardinHome({
           >
             <span className="n-label">Prochains parterres</span>
             {[
-              ["Miséricorde", "Les mots de la rahma dans le Coran"],
+              ["Les 300 racines", "Plus de la moitié des mots du Coran"],
               ["Invocations", "Les « Rabbana » du Coran"],
               ["Mes sourates", "Les sourates que tu récites"],
             ].map(([name, desc]) => (
@@ -527,7 +489,107 @@ function JardinHome({
   );
 }
 
-function deLa(sens: string) {
+const PREVIEW_COUNT = 8;
+
+function ParterreCard({
+  parterre,
+  progress,
+  tone,
+  todayRoot,
+  onOpen,
+}: {
+  parterre: JardinParterre;
+  progress: Progress;
+  tone: "sauge" | "soir";
+  todayRoot?: string;
+  onOpen: (root: string) => void;
+}) {
+  const [showAll, setShowAll] = useState(false);
+  const grown = parterre.racines.filter(
+    (item) => progress.watered[item.root],
+  ).length;
+  const hidden = parterre.racines.length - PREVIEW_COUNT;
+  const visible =
+    showAll || hidden <= 0
+      ? parterre.racines
+      : parterre.racines.slice(0, PREVIEW_COUNT);
+  return (
+    <section
+      className="n-card flex flex-col gap-4"
+      aria-label={`Parterre ${parterre.nom}`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <span className="n-label">Parterre</span>
+          <p className="m-0 text-[22px] font-semibold">{parterre.nom}</p>
+          <p className="m-0 text-[14px] text-(--n-muted)">
+            {parterre.description}
+          </p>
+        </div>
+        <span className="n-chip whitespace-nowrap">
+          {grown} sur {parterre.racines.length}
+        </span>
+      </div>
+      <div className="grid grid-cols-4 gap-x-1 gap-y-3 rounded-2xl bg-(--n-bg) px-1.5 py-3">
+        {visible.map((item) => (
+          <button
+            key={item.root}
+            type="button"
+            onClick={() => onOpen(item.root)}
+            className="flex min-h-11 flex-col items-center gap-0.5"
+            aria-label={`Plante ${item.letters}, ${item.sens}`}
+          >
+            <JardinPlant
+              stage={stageOf(item, Boolean(progress.watered[item.root]))}
+              letters={item.letters}
+              size={70}
+              tone={tone}
+              animate={todayRoot === item.root ? "balance" : "aucune"}
+            />
+            <span className="line-clamp-2 px-0.5 text-center text-[12px] leading-tight text-(--n-muted)">
+              {item.sens}
+            </span>
+          </button>
+        ))}
+      </div>
+      {hidden > 0 && (
+        <button
+          type="button"
+          onClick={() => setShowAll((current) => !current)}
+          className="n-btn n-btn-ghost self-center"
+        >
+          {showAll ? "Voir moins" : `Voir les ${hidden} autres plantes`}
+        </button>
+      )}
+      {parterre.id === "salat" && (
+        <ul className="m-0 flex list-none flex-col gap-1 border-t border-(--n-line) p-0 pt-3 text-[12px] text-(--n-muted)">
+          <li>Sous la terre : les 3 lettres de la racine</li>
+          <li>Feuille : un mot appris</li>
+          <li>
+            Fleur : au moins 3 mots de la racine, retrouvés dans plusieurs
+            sourates
+          </li>
+        </ul>
+      )}
+    </section>
+  );
+}
+
+// Titre de la carte du jour : « La plante de la miséricorde » pour Al-Fatiha,
+// sinon la racine et son sens.
+function titrePlante(sens: string, letters: string) {
+  const nom = deLa(sens);
+  return nom ? `La plante ${nom}` : `La racine ${letters} · ${sens}`;
+}
+
+// Sens court, entre guillemets quand ce n'est pas un nom simple.
+function idee(sens: string) {
+  return ["adorer", "guider"].includes(sens) || !deLa(sens)
+    ? `« ${sens} »`
+    : sens;
+}
+
+function deLa(sens: string): string | null {
   const map: Record<string, string> = {
     miséricorde: "de la miséricorde",
     louange: "de la louange",
@@ -538,7 +600,7 @@ function deLa(sens: string) {
     aide: "de l’aide",
     guider: "de la guidance",
   };
-  return map[sens] ?? sens;
+  return map[sens] ?? null;
 }
 
 function SourceLine() {
@@ -599,10 +661,7 @@ function JardinPlante({
           <span lang="ar" className="font-['Amiri'] text-[19px]">
             {racine.letters}
           </span>{" "}
-          · l’idée de{" "}
-          {racine.sens === "adorer" || racine.sens === "guider"
-            ? `« ${racine.sens} »`
-            : racine.sens}
+          · l’idée de {idee(racine.sens)}
         </p>
         <span className="n-chip">
           Présente {racine.count} fois dans le Coran
@@ -813,7 +872,7 @@ function JardinArrosage({
               ))}
             </div>
             <p className="m-0 text-[15px] leading-relaxed text-(--n-muted)">
-              C’est la racine de l’idée de {racine.sens}.
+              C’est la racine de l’idée de {idee(racine.sens)}.
               {others.length > 0 && (
                 <>
                   {" "}

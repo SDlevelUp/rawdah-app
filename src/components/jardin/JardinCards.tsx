@@ -36,11 +36,11 @@ export function JardinEntryCard({
           <p className="n-display m-0 text-[21px] leading-snug">
             {today
               ? `Racine ${today.letters} · ${today.sens}`
-              : "Ma salat a fleuri"}
+              : "Ton jardin a fleuri"}
           </p>
           <p className="m-0 text-[15px] leading-relaxed text-(--n-muted)">
             {variant === "coran"
-              ? `Les mots d’Al-Fatiha, une racine après l’autre. ${grown} plante${grown > 1 ? "s" : ""} sur ${total}.`
+              ? `Les mots du Coran, une racine après l’autre. ${grown} plante${grown > 1 ? "s" : ""} sur ${total}.`
               : "Un verset à écouter, un mot à découvrir, puis à retrouver ailleurs."}
           </p>
         </div>
