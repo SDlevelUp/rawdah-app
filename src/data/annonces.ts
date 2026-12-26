@@ -10,6 +10,18 @@ export type Annonce = {
 
 export const annonces: Annonce[] = [
   {
+    id: "2026-12-26-mon-jardin",
+    date: "2026-12-26",
+    title: "Mon jardin : les racines du Coran",
+    text: "Chaque racine du Coran devient une plante, et chaque mot que tu apprends lui ajoute une feuille. On commence par les racines d’Al-Fatiha. Trois minutes par jour suffisent : tu écoutes, tu découvres, tu retrouves. Tu le trouves dans l’onglet Coran, et sur « Aujourd’hui » avec la carte « Arrosage du jour ».",
+  },
+  {
+    id: "2026-12-26-emails-de-code",
+    date: "2026-12-26",
+    title: "Des e-mails de code plus clairs",
+    text: "L’e-mail qui t’envoie un code dit maintenant à quoi il sert : confirmer ton adresse, changer ton mot de passe ou te connecter. L’écran du code t’indique l’adresse d’envoi (contact.rawdah@sdlevelup.fr) et le titre de l’e-mail, pour le retrouver plus vite, même dans tes spams.",
+  },
+  {
     id: "2026-11-28-mode-mushaf",
     date: "2026-11-28",
     title: "Le Coran en mode Mushaf",
