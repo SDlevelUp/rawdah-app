@@ -186,6 +186,13 @@ try {
     $mailer->send();
 } catch (Throwable $error) {
     error_log('Rawdah mail relay failed to send an OTP email: ' . $error->getMessage());
+    // Copie lisible dans le Gestionnaire de fichiers, hors de public_html (jamais publique).
+    // Le message de PHPMailer ne contient ni le mot de passe ni le code.
+    @file_put_contents(
+        dirname(__DIR__, 2) . '/rawdah-mailer-errors.log',
+        '[' . gmdate('Y-m-d H:i:s') . ' UTC] ' . $error->getMessage() . "\n",
+        FILE_APPEND | LOCK_EX,
+    );
     respond(502, ['ok' => false, 'error' => 'email_delivery_failed']);
 }
 
