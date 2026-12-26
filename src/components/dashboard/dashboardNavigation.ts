@@ -43,6 +43,8 @@ export type DashboardNavigationItem = {
   group: DashboardNavigationGroup;
   // Phrase courte affichée sur la page « Mon espace » (mobile).
   description: string;
+  // Libellé plus court pour la barre du bas sur téléphone (place limitée à six onglets).
+  tabLabel?: string;
 };
 
 export const dashboardNavigation: DashboardNavigationItem[] = [
@@ -80,6 +82,7 @@ export const dashboardNavigation: DashboardNavigationItem[] = [
   },
   {
     label: "Mon cycle",
+    tabLabel: "Cycle",
     view: "periods",
     targetId: "dashboard-status",
     icon: Moon,
@@ -112,8 +115,14 @@ export const dashboardNavigation: DashboardNavigationItem[] = [
   },
 ];
 
-// Barre du bas sur téléphone : quatre entrées, la dernière ouvre « Mon espace ».
-export const mobileTabViews: DashboardView[] = ["overview", "salah", "quran"];
+// Barre du bas sur téléphone : six entrées, la dernière ouvre « Mon espace ».
+export const mobileTabViews: DashboardView[] = [
+  "overview",
+  "salah",
+  "quran",
+  "adhkar",
+  "periods",
+];
 
 export const mySpaceTab = {
   label: "Mon espace",

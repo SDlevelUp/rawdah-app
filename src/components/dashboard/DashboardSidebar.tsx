@@ -107,9 +107,9 @@ export function DashboardSidebar({
         </div>
       </aside>
 
-      {/* Mobile : quatre entrées fixes, libellés toujours visibles. */}
+      {/* Mobile : six entrées fixes, libellés toujours visibles. */}
       <nav aria-label="Navigation principale" className="n-tabbar lg:hidden">
-        {mobileTabs.map(({ label, view, icon: Icon }) => (
+        {mobileTabs.map(({ label, tabLabel, view, icon: Icon }) => (
           <button
             key={view}
             type="button"
@@ -118,7 +118,7 @@ export function DashboardSidebar({
             className="n-tab"
           >
             <Icon className="size-5 shrink-0" strokeWidth={1.8} />
-            <span>{label}</span>
+            <span>{tabLabel ?? label}</span>
           </button>
         ))}
         <button
